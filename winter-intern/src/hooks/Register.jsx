@@ -1,80 +1,72 @@
-import React, { useState } from "react";
-import { Input } from "../components/ui/input";
-import { Button } from "../components/ui/button";
-import { Label } from "../components/ui/label";
-import { z } from "zod";
+import { useState } from 'react';
 
-const RegisterSchema = z.object({
-  name: z.string().min(3, "name must have minimum of 3 letters"),
-  email: z.string().email("Enter Valid Email"),
-  password: z.string().min(8, "Password must have minimum of 8 letters"),
-});
-
-const Register = () => {
+function Register() {
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
+    name: '',
+    email: '',
+    password: '',
   });
+  const [submitted, setSubmitted] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData, // to preserve other fields
-      [name]: value,
-    });
-  };
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setFormData((currentData) => ({ ...currentData, [name]: value }));
+    setSubmitted(false);
+  }
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const result = RegisterSchema.safeParse(formData);
-    if (result.success) {
-      console.log("Validation successful");
-      console.log(formData);
-    } else {
-      alert("❌"+result.error.issues[0].message);
-    }
-    console.log(formData);
-  };
+  function handleSubmit(event) {
+    event.preventDefault();
+    setSubmitted(true);
+  }
 
   return (
-    <div>
-      <h1>Register Form</h1>
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="name">Name:</label>
+    <section className="register-card" aria-labelledby="register-title">
+      <h1 id="register-title">Register form</h1>
+      <form className="register-form" onSubmit={handleSubmit}>
+        <label htmlFor="name">Name</label>
         <input
           type="text"
           name="name"
-          onChange={handleChange}
+          id="name"
           value={formData.name}
-          placeholder="Enter your name"
+          onChange={handleChange}
+          autoComplete="name"
+          required
         />
-        <br />
 
-        <label htmlFor="email">Email:</label>
+        <label htmlFor="email">Email</label>
         <input
           type="email"
           name="email"
-          onChange={handleChange}
+          id="email"
           value={formData.email}
-          placeholder="Enter your email"
+          onChange={handleChange}
+          autoComplete="email"
+          required
         />
-        <br />
 
-        <label htmlFor="password">Password:</label>
+        <label htmlFor="password">Password</label>
         <input
           type="password"
           name="password"
-          onChange={handleChange}
+          id="password"
           value={formData.password}
-          placeholder="Enter your password"
+          onChange={handleChange}
+          autoComplete="new-password"
+          required
         />
-        <br />
 
-        <button type="submit">Submit</button>
+        <button className="button primary register-submit" type="submit">
+          Register
+        </button>
+        {submitted && (
+          <p className="register-status" role="status">
+            Demo only: the form was submitted locally; no account was created.
+          </p>
+        )}
       </form>
-    </div>
+    </section>
   );
-};
+}
 
 export default Register;

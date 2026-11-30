@@ -1,4 +1,5 @@
-import { usestate, useEffect } from "react"
+import { useState, useEffect } from 'react'
+
 const Users = () => {
     const [users, setUsers] = useState([])
 
@@ -22,7 +23,7 @@ const Users = () => {
             <h1>Users Name</h1><hr />
             <ul>
                 {users.map(user => (
-                    <li>
+                    <li key={user.id}>
                         Name-{user.name} <br /> 
                         Email-{user.email} <hr />
                     </li>
@@ -31,3 +32,5 @@ const Users = () => {
         </div>
     )
 }
+
+export default Users

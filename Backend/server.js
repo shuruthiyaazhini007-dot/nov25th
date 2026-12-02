@@ -1,25 +1,49 @@
-const express = require('express')
-const mongoose = require('mongoose')
-require('dotenv').config()
 
-const app = express()
+const express = require('express');
+require('dotenv').config();
+const helmet = require('helmet');
+const cors = require('cors');
+const connectDB = require('./config/db');
+const errorHandler = require('./middleware/errorMiddleware');
+
+const app = express();
+
+// Middleware
+app.use(cors());
+
+app.use(helmet());
+app.use(express.json());
+
+// Task routes
+app.use('/tasks', require('./routes/taskRoutes'));
+
+// Upload routes
+app.use('/ai', require('./routes/uploadRoutes'));
 
 app.get('/', (req, res) => {
-  res.send('My backend server is working!')
-})
+    res.send("My backend server is working!");
+});
 
 app.get('/api', (req, res) => {
-  res.send('Get API working')
-})
+    console.log(res.getHeaders());
+    res.send("Get API working");
+});
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log('MongoDB connected successfully!')
+// Error middleware
+app.use(errorHandler);
 
-    app.listen(3000, () => {
-      console.log('Server running on port 3000')
-    })
-  })
-  .catch((error) => {
-    console.log('MongoDB connection error:', error.message)
-  })
+// Start server after database connection
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(3000, () => {
+            console.log('Server running on port 3000');
+        });
+    } catch (error) {
+        console.error('Server startup failed:', error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
